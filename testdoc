@@ -1,0 +1,74 @@
+Shipfinex is a blockchain-powered platform for fractional maritime asset ownership. Investors hold Marine
+Asset Tokens (MATs) representing shares in real commercial vessels. MAT valuations are pegged to live
+crypto asset prices. Our stack is NestJS, MongoDB, Redis, RabbitMQ and React.
+Each track is a self-contained engineering problem rooted in something we actually build at Shipfinex. All three
+use real, live data from public APIs — no credentials or registration required. Your assigned track will be
+confirmed via email.
+Public APIs
+Binance
+WebSocket
+Real-time spot market streams: trades, ticker, order book
+depth, kline/candlestick. No authentication required for
+public market data.
+wss://data-stre
+am
+.binance.vision
+CoinCap
+WebSocket
+Continuous price stream for 1,000+ assets across
+exchanges. Subscribe to multiple assets in one connection.
+No API key needed.
+wss://ws.coinca
+p.io /prices?as
+sets=...
+Blockchain.com
+WebSocket
+Live Bitcoin network events: unconfirmed transactions and
+new block notifications. No authentication required.
+wss://ws.blockc
+hain .info/inv
+
+
+
+
+Full Stack Engineer (React · NestJS · MongoDB · Redis)
+Portfolio NAV Engine with Threshold Alerts
+• Every Shipfinex investor holds MATs backed by real crypto assets. Build a system that calculates each
+user's portfolio Net Asset Value (NAV) in real time as underlying asset prices move, and notifies them
+when their NAV crosses a threshold they've configured.
+The system must:
+• Ingest live prices for multiple assets simultaneously from a public WebSocket feed
+• Compute each user's portfolio NAV on every relevant price update — a user's NAV is the sum of
+(quantity × current price) across all their holdings
+• Support per-user NAV threshold alerts (above/below a target value) that fire exactly once per threshold
+crossing
+• Push real-time NAV updates to each connected user via Server-Sent Events
+• Expose REST endpoints to manage holdings and alerts, and retrieve NAV history
+• Persist holdings, alerts, and NAV snapshots in MongoDB
+Note:
+• A user's portfolio spans multiple assets whose prices update independently. Think carefully about what it
+means to compute a NAV that is consistent — and what happens when only one of several asset prices
+has updated since the last calculation.
+How Your Submission Will Be Assessed
+We assess across five dimensions, weighted equally. We are looking for how you reason about hard problems
+— not just whether the feature works under ideal conditions.
+1 Data Modelling Do your schemas and types reflect real domain thinking? We look at how you
+represent state, relationships, and time — and whether getting the model
+wrong would make the system hard to extend or reason about.
+2 Code Quality Is your code structured so that someone new could navigate, understand, and
+modify it without asking you questions? We look at separation of concerns,
+naming, and consistency.
+3 Resilience & Error
+Handling
+External streams disconnect, send out-of-order data, and fail silently. We look
+at how your system behaves at the boundaries — and whether failure modes
+are handled explicitly or ignored.
+4 Observability We look at whether your system communicates what it is doing at meaningful
+points, and whether that output would actually help diagnose a production
+Engineering
+Judgement
+We look at the decisions you made and the ones you deferred. Where there
+are real tradeoffs, your README should acknowledge them. A focused
+submission that does fewer things correctly is valued over a broad one that
+handles nothing properly.
+Rules

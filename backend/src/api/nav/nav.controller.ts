@@ -12,7 +12,6 @@ export class NavController {
   @Get('history')
   async getNavHistory(@Query('userId') userId: string) {
     if (!userId) return [];
-    // Return last 50 snapshots
     return this.navSnapshotModel.find({ userId })
       .sort({ createdAt: -1 })
       .limit(50)

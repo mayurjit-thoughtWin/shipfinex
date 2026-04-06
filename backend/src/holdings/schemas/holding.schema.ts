@@ -14,5 +14,4 @@ export class Holding extends Document {
 }
 
 export const HoldingSchema = SchemaFactory.createForClass(Holding);
-// Composite index for fast updates (a user can hold an asset only once)
 HoldingSchema.index({ userId: 1, asset: 1 }, { unique: true });

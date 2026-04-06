@@ -10,7 +10,7 @@ export class NavSnapshot extends Document {
   totalNav: number;
 
   @Prop({ type: Object })
-  assetPrices: Record<string, number>; // records the prices used to calculate the NAV for traceability
+  assetPrices: Record<string, number>;
 }
 
 export const NavSnapshotSchema = SchemaFactory.createForClass(NavSnapshot);

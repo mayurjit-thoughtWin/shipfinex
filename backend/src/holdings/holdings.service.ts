@@ -23,7 +23,6 @@ export class HoldingsService {
 
   async getUsersHoldingAsset(asset: string): Promise<string[]> {
     const holdings = await this.holdingModel.find({ asset }).select('userId').exec();
-    // Return unique userIds
     return [...new Set(holdings.map(h => h.userId))];
   }
 

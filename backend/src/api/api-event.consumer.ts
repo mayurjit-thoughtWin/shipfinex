@@ -18,7 +18,6 @@ export class ApiEventConsumer {
 
   @EventPattern('blockchain.alert')
   handleBlockchainAlert(@Payload() data: any) {
-    // For now, we broadcast these to all connected users as "Market Intel"
     this.eventEmitter.emit('blockchain.intel', data);
   }
 }

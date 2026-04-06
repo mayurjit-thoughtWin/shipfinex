@@ -9,7 +9,6 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
   private sockets: Map<string, WebSocket> = new Map();
   private readonly assets = ['bitcoin', 'ethereum', 'tether', 'bnb', 'solana', 'usdc', 'xrp', 'dogecoin', 'cardano', 'avalanche', 'litecoin', 'monero'];
 
-  // Binance symbol mapping (Binance -> Our system)
   private readonly binanceMapping: Record<string, string> = {
     BTCUSDT: 'bitcoin',
     ETHUSDT: 'ethereum',
@@ -27,7 +26,7 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject('REDIS_CLIENT') private readonly redis: Redis,
     @Inject('RABBITMQ_SERVICE') private readonly rabbitClient: ClientProxy,
-  ) {}
+  ) { }
 
   onModuleInit() {
     this.startCoincap();
@@ -52,13 +51,14 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
         for (const [id, priceStr] of Object.entries(payload)) {
           await this.handlePriceUpdate(id, parseFloat(priceStr as string));
         }
-      } catch (err) {}
+      } catch (err) { 
+        this.logger.error('Error in CoinCap WebSocket', err);
+      }
     });
     ws.on('close', () => setTimeout(() => this.startCoincap(), 10000));
   }
 
   private startBinance() {
-    // We use the mini-ticker stream for all symbols
     const url = 'wss://stream.binance.com:9443/ws/!miniTicker@arr';
     const ws = new WebSocket(url);
     this.sockets.set('binance', ws);
@@ -73,7 +73,9 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
             await this.handlePriceUpdate(internalId, parseFloat(ticker.c));
           }
         }
-      } catch (err) {}
+      } catch (err) { 
+        this.logger.error('Error in Binance WebSocket', err);
+       }
     });
     ws.on('close', () => setTimeout(() => this.startBinance(), 10000));
   }
@@ -92,14 +94,14 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
       try {
         const msg = JSON.parse(data.toString());
         if (msg.op === 'utx') {
-          // Detect high-value transactions as "Market Intel"
           const totalValue = msg.x.out.reduce((acc: number, o: any) => acc + o.value, 0) / 100000000;
-          if (totalValue > 10) { // Alert on > 10 BTC moved
-            this.logger.debug(`Whale Alert: ${totalValue.toFixed(2)} BTC moved on-chain`);
+          if (totalValue > 10) {
             this.rabbitClient.emit('blockchain.alert', { type: 'whale_move', value: totalValue, txid: msg.x.hash });
           }
         }
-      } catch (err) {}
+      } catch (err) { 
+        this.logger.error('Error in Blockchain WebSocket', err);
+      }
     });
     ws.on('close', () => setTimeout(() => this.startBlockchain(), 10000));
   }
@@ -113,7 +115,7 @@ export class PriceIngestionService implements OnModuleInit, OnModuleDestroy {
           await this.handlePriceUpdate(asset.id, parseFloat(asset.priceUsd));
         }
       } catch (err) {}
-    }, 60000); // 1 minute steady fallback
+    }, 60000);
   }
 
   private async handlePriceUpdate(asset: string, price: number) {

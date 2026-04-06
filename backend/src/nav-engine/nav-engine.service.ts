@@ -20,10 +20,8 @@ export class NavEngineService {
   ) {}
 
   async processPriceUpdate(asset: string, price: number) {
-    // 1. Find all users who hold this asset
     const affectedUsers = await this.holdingsService.getUsersHoldingAsset(asset);
 
-    // 2. For each user, re-calculate NAV consistent with latest known prices
     for (const userId of affectedUsers) {
       await this.computeNavForUser(userId);
     }
@@ -61,7 +59,6 @@ export class NavEngineService {
       });
     }
 
-    // 3. Save NavSnapshot
     const snapshot = new this.navSnapshotModel({
       userId,
       totalNav,
@@ -69,7 +66,6 @@ export class NavEngineService {
     });
     await snapshot.save();
 
-    // 4. Publish NAV update for real-time streams
     this.rabbitClient.emit('nav.calculated', {
       userId,
       totalNav,
@@ -77,7 +73,6 @@ export class NavEngineService {
       timestamp: Date.now(),
     });
 
-    // 5. Evaluate Alerts
     await this.evaluateAlerts(userId, totalNav);
   }
 
@@ -95,8 +90,7 @@ export class NavEngineService {
       if (triggered) {
         alert.isTriggered = true;
         await alert.save();
-        
-        // Publish alert triggered event
+
         this.rabbitClient.emit('alert.triggered', {
           alertId: alert._id,
           userId,
@@ -105,7 +99,7 @@ export class NavEngineService {
           direction: alert.direction,
           timestamp: Date.now(),
         });
-        
+
         this.logger.log(`Alert triggered for user ${userId}: NAV crossed ${alert.direction} ${alert.targetNav}`);
       }
     }

@@ -32,12 +32,10 @@ export class StreamController {
         subscriber.next({ data: JSON.stringify({ type: 'intel', payload: data }) } as MessageEvent);
       };
 
-      // Subscribe to local memory events
       this.eventEmitter.on(`nav.${userId}`, navListener);
       this.eventEmitter.on(`alert.${userId}`, alertListener);
       this.eventEmitter.on('blockchain.intel', intelListener);
 
-      // Send the latest NAV right away
       this.navSnapshotModel.findOne({ userId })
         .sort({ createdAt: -1 })
         .exec()
@@ -52,7 +50,6 @@ export class StreamController {
         })
         .catch(err => console.error('Error fetching initial NAV', err));
 
-      // Cleanup when client disconnects
       return () => {
         this.eventEmitter.off(`nav.${userId}`, navListener);
         this.eventEmitter.off(`alert.${userId}`, alertListener);

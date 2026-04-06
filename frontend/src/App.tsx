@@ -25,10 +25,16 @@ function App() {
   const [alertDirInput, setAlertDirInput] = useState('above');
 
   useEffect(() => {
+    setCurrentNav(0);
+    setNavHistory([]);
+    setAlertEvents([]);
+    setIntelEvents([]);
+    setAssetPrices({});
+    setHoldings([]);
+    setAlerts([]);
     fetchHoldings();
     fetchAlerts();
     
-    // Connect SSE
     if (evtSource.current) evtSource.current.close();
     
     evtSource.current = new EventSource(`${API_BASE}/stream?userId=${userId}`);
@@ -46,12 +52,12 @@ function App() {
             nav: payload.totalNav 
           };
           const next = [...prev, newPoint];
-          if (next.length > 50) next.shift(); // Keep last 50 points
+          if (next.length > 50) next.shift();
           return next;
         });
       } else if (data.type === 'alert') {
         setAlertEvents(prev => [{...data.payload, time: new Date().toLocaleTimeString()}, ...prev].slice(0, 5));
-        fetchAlerts(); // Refresh alerts
+        fetchAlerts();
       } else if (data.type === 'intel') {
         setIntelEvents(prev => [{...data.payload, time: new Date().toLocaleTimeString()}, ...prev].slice(0, 5));
       }
@@ -129,8 +135,7 @@ function App() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        {/* Main Chart Area */}
+
         <div className="md:col-span-2 space-y-8">
           
           <div className="glass-panel p-8 rounded-2xl relative overflow-hidden">
@@ -162,13 +167,12 @@ function App() {
             </div>
           </div>
 
-          {/* Triggered Alerts Log */}
           {alertEvents.length > 0 && (
             <div className="glass-panel p-6 rounded-2xl">
                <h3 className="text-lg font-bold flex items-center gap-2 mb-4 text-orange-400"><Bell size={20}/> Recent Alerts</h3>
                <div className="space-y-3">
                  {alertEvents.map((evt, i) => (
-                   <div key={i} className="bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl flex justify-between items-center">
+                   <div key={`${evt.time}-${evt.targetNav}-${i}`} className="bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl flex justify-between items-center">
                       <div>
                         <span className="font-bold text-orange-400">Target Reached: </span> 
                         NAV {evt.direction === 'above' ? '>' : '<'} ${evt.targetNav.toFixed(2)}
@@ -185,15 +189,21 @@ function App() {
             <div className="glass-panel p-6 rounded-2xl">
                <h3 className="text-lg font-bold flex items-center gap-2 mb-4 text-blue-400"><Activity size={20}/> On-Chain Market Intel</h3>
                <div className="space-y-3">
-                 {intelEvents.map((evt, i) => (
-                   <div key={i} className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl flex justify-between items-center transition-all animate-in fade-in slide-in-from-top-1">
+                 
+                 { 
+                 intelEvents.map((evt) =>
+                  
+                 (
+                   <div key={evt.txid} className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl flex justify-between items-center transition-all animate-in fade-in slide-in-from-top-1">
                       <div>
                         <span className="font-bold text-blue-400">Whale Move: </span> 
                         {evt.value.toFixed(2)} BTC moved on-chain
                       </div>
                       <div className="text-xs text-mono text-gray-500 truncate w-32 ml-4">TX: {evt.txid.substring(0, 8)}...</div>
                    </div>
-                 ))}
+                 )
+                 
+                 )}
                </div>
             </div>
           )}
@@ -208,11 +218,11 @@ function App() {
             <h2 className="text-lg font-bold flex items-center gap-2 mb-6"><Wallet size={20} className="text-sfx-accent"/> Assets</h2>
             
             <div className="space-y-3 max-h-64 overflow-y-auto pr-2 mb-6">
-              {holdings.map((h, i) => {
+              {holdings.map((h) => {
                 const price = assetPrices[h.asset] || 0;
                 const value = h.quantity * price;
                 return (
-                  <div key={i} className="flex justify-between items-center bg-sfx-bg p-3 rounded-lg border border-sfx-border group">
+                  <div key={h.asset} className="flex justify-between items-center bg-sfx-bg p-3 rounded-lg border border-sfx-border group">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
                         <span className="font-bold capitalize text-white">{h.asset}</span>
@@ -247,8 +257,8 @@ function App() {
             <h2 className="text-lg font-bold flex items-center gap-2 mb-6"><Bell size={20} className="text-sfx-accent"/> NAV Alerts</h2>
             
             <div className="space-y-3 max-h-64 overflow-y-auto pr-2 mb-6">
-              {alerts.map((a, i) => (
-                <div key={i} className={`flex justify-between items-center bg-sfx-bg p-3 rounded-lg border ${a.isTriggered ? 'border-orange-500/30 opacity-60' : 'border-sfx-border'}`}>
+              {alerts.map((a) => (
+                <div key={a._id} className={`flex justify-between items-center bg-sfx-bg p-3 rounded-lg border ${a.isTriggered ? 'border-orange-500/30 opacity-60' : 'border-sfx-border'}`}>
                   <div className="flex flex-col">
                     <span className="font-medium text-sm">NAV {a.direction === 'above' ? '>' : '<'} ${a.targetNav}</span>
                     <span className="text-xs text-gray-500">{a.isTriggered ? 'Triggered' : 'Active'}</span>
